@@ -1,14 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, ModalController } from '@ionic/angular';
 import { EMPTY, Observable } from 'rxjs';
 import { mergeMap, tap } from 'rxjs/operators';
-import { Issue } from '../../models/idea/idea';
+import { isClosed, Issue } from '../../models/idea/idea';
 import { FirebaseAuthService } from '../../provider/auth/firebase-auth.service';
 import { IdeaService } from '../../provider/idea.service';
 import { StorageService } from '../../provider/helper/storage.service';
 import { SecondaryMenuService } from '../../provider/secondary-menu.service';
 import { IssueModalPage } from './components/issue/issue.modal';
+
+const ISSUE_TYPES = ['media', 'feature', 'bug'];
 
 @Component({
   selector: 'ath-construction',
@@ -29,21 +31,38 @@ export class ConstructionPage implements OnInit {
     private readonly secondaryMenu: SecondaryMenuService,
     private readonly authService: FirebaseAuthService,
     private readonly alertController: AlertController,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly route: ActivatedRoute
   ) { }
 
   openMoreMenu() {
     this.secondaryMenu.open();
   }
 
+  /**
+   * Le segment suit le paramètre `?type=` de l'URL (media | feature | bug,
+   * défaut feature) : un lien vers `/tabs/construction?type=feature` force
+   * l'onglet Idées même si la page est restée en cache sur un autre segment.
+   */
   ngOnInit() {
-    this.initIssuesByType(this.issueType);
+    this.route.queryParamMap.subscribe((params) => {
+      const type = params.get('type');
+      this.issueType = type && ISSUE_TYPES.includes(type) ? type : 'feature';
+      this.loading = true;
+      this.initIssuesByType(this.issueType);
+    });
   }
 
   issueTypeChanged(ev: any) {
-    this.issueType = ev.target.value;
-    this.loading = true;
-    this.initIssuesByType(this.issueType);
+    const type = ev.target.value;
+    if (type === this.issueType) {
+      return;
+    }
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { type },
+      replaceUrl: true,
+    });
   }
 
 
@@ -53,6 +72,9 @@ export class ConstructionPage implements OnInit {
    * valeur nette renvoyée par le serveur.
    */
   clap(issue: Issue) {
+    if (isClosed(issue)) {
+      return;
+    }
     if (issue.hasBeenClapped) {
       this.ideaService.deleteClap(issue)
         .pipe(
@@ -87,6 +109,9 @@ export class ConstructionPage implements OnInit {
    * était clappée, on retire d'abord le vote pour.
    */
   downvote(issue: Issue) {
+    if (isClosed(issue)) {
+      return;
+    }
     if (!this.authService.isAuthenticated()) {
       this.promptLogin();
       return;
@@ -198,7 +223,8 @@ export class ConstructionPage implements OnInit {
   private sendIssue(issue: Issue) {
     this.ideaService.postIssue(issue)
       .subscribe((issueCreated: Issue) => {
-        this.issues.push(issueCreated);
+        // Nouvelle référence : la liste recalcule ses groupes ouvertes/closes.
+        this.issues = [...this.issues, issueCreated];
       });
   }
 

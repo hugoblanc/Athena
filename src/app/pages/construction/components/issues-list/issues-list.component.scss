@@ -58,3 +58,74 @@ ion-item {
     }
   }
 }
+
+.status-badge {
+  display: block;
+  width: fit-content;
+  margin: 2px 0 6px;
+  padding: 2px 8px;
+  border-radius: var(--ath-radius-full);
+  background: var(--ath-tag-bg);
+  color: var(--ath-tag-text);
+  font-family: var(--ath-font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  &.status-planned,
+  &.status-in_progress {
+    background: rgba(var(--ion-color-primary-rgb), .16);
+    color: var(--ath-primary);
+  }
+
+  &.status-done {
+    background: rgba(var(--ion-color-success-rgb), .16);
+    color: var(--ath-success);
+  }
+
+  &.status-rejected {
+    background: rgba(var(--ion-color-danger-rgb), .14);
+    color: var(--ath-danger);
+  }
+}
+
+ion-item.closed {
+  --min-height: 48px;
+  --inner-padding-end: 14px;
+
+  ion-label {
+    color: var(--ath-text-dim);
+  }
+
+  .vote-count {
+    color: var(--ath-text-faint);
+  }
+}
+
+.closed-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 18px 0 10px;
+  padding: 10px 2px;
+  background: transparent;
+  border: 0;
+  color: var(--ath-text-dim);
+  font-family: var(--ath-font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+.empty {
+  margin: 8px 2px 0;
+  color: var(--ath-text-dim);
+  font-family: var(--ath-font-ui);
+  font-size: 14px;
+}

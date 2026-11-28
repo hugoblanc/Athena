@@ -1,5 +1,6 @@
-<ion-item color="transparent" *ngFor="let issue of issues" [routerLink]="['issue-details', issue.number]">
+<ion-item color="transparent" *ngFor="let issue of openIssues" [routerLink]="['issue-details', issue.number]">
   <ion-label class="ion-text-wrap">
+    <span class="status-badge" [ngClass]="'status-' + (issue.status || 'open')">{{statusLabel(issue)}}</span>
     {{issue?.title}}
   </ion-label>
 
@@ -17,3 +18,23 @@
     </ion-button>
   </div>
 </ion-item>
+
+<p class="empty" *ngIf="openIssues.length === 0">Rien d'ouvert pour le moment.</p>
+
+<ng-container *ngIf="closedIssues.length > 0">
+  <button type="button" class="closed-toggle" (click)="toggleClosed()" [attr.aria-expanded]="showClosed">
+    <span>Déjà traitées ({{closedIssues.length}})</span>
+    <ion-icon [name]="showClosed ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+  </button>
+
+  <ng-container *ngIf="showClosed">
+    <ion-item color="transparent" class="closed" *ngFor="let issue of closedIssues"
+      [routerLink]="['issue-details', issue.number]">
+      <ion-label class="ion-text-wrap">
+        <span class="status-badge" [ngClass]="'status-' + issue.status">{{statusLabel(issue)}}</span>
+        {{issue?.title}}
+      </ion-label>
+      <span class="vote-count" slot="end">{{issue?.comments}}</span>
+    </ion-item>
+  </ng-container>
+</ng-container>

@@ -19,9 +19,9 @@ export class MixedContentService {
     terms: string,
     mediaKeys?: string
   ): Observable<Page<MixedContent>> {
-    let url = `${MixedContentService.BASE_URL}content/last?page=${page}&size=${size}&terms=${terms}`;
+    let url = `${MixedContentService.BASE_URL}content/last?page=${page}&size=${size}&terms=${encodeURIComponent(terms)}`;
     if (mediaKeys) {
-      url += `&mediaKeys=${mediaKeys}`;
+      url += `&mediaKeys=${encodeURIComponent(mediaKeys)}`;
     }
 
     return this.http
