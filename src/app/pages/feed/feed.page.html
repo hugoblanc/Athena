@@ -6,7 +6,7 @@
   </ion-refresher>
 
   <div class="search-row">
-    <ion-searchbar debounce="500" animated mode="ios" (ionChange)="searchTermsChanged($any($event))"></ion-searchbar>
+    <ion-searchbar debounce="500" animated mode="ios" placeholder="Rechercher" (ionChange)="searchTermsChanged($any($event))"></ion-searchbar>
     <ion-button fill="clear" (click)="openFilterModal()" class="filter-button">
       <ion-icon slot="icon-only" [name]="hasActiveFilter ? 'funnel' : 'funnel-outline'"></ion-icon>
       <span *ngIf="hasActiveFilter" class="filter-badge"></span>
