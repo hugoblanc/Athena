@@ -52,7 +52,7 @@
       <ion-icon slot="end" name="open-outline" color="medium"></ion-icon>
     </ion-item>
 
-    <ion-item button detail="false" routerLink="/tabs/construction">
+    <ion-item button detail="false" routerLink="/tabs/construction" [queryParams]="{ type: 'feature' }">
       <ion-icon slot="start" name="bulb-outline"></ion-icon>
       <ion-label>Proposer une idée</ion-label>
       <ion-icon slot="end" name="chevron-forward-outline" color="medium"></ion-icon>
