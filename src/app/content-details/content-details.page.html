@@ -15,6 +15,12 @@
     </p>
   </span>
 
+  <!-- #257 : revenir à la liste depuis le bas de l'article sans remonter en haut -->
+  <div *ngIf="content" class="end-of-content">
+    <ion-back-button class="bottom-back-button" text="Retour aux articles" icon="arrow-back-outline"
+      defaultHref="tabs/feed"></ion-back-button>
+  </div>
+
   <ath-reading-progress [progress]="readingProgress"></ath-reading-progress>
 
   <ion-fab vertical="bottom" horizontal="start" slot="fixed">

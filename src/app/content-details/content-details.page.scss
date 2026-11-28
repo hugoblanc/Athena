@@ -17,6 +17,32 @@
     }
   }
 
+  // Marge basse : le bouton reste au-dessus des FAB fixes (favori, partage).
+  .end-of-content {
+    display: flex;
+    justify-content: center;
+    padding: 8px var(--ath-gutter) calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-back-button {
+    display: block;
+    --color: var(--ath-text);
+    --background: var(--ath-surface);
+    --background-hover: var(--ath-surface-2);
+    --border-radius: var(--ath-radius-full);
+    --padding-start: 18px;
+    --padding-end: 18px;
+    --icon-font-size: 18px;
+    --icon-margin-end: 6px;
+    height: 44px;
+    border: 1px solid var(--ath-border);
+    border-radius: var(--ath-radius-full);
+    font-family: var(--ath-font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: none;
+  }
+
   ath-reading-progress {
     position: fixed;
     bottom: calc(0.5rem + env(safe-area-inset-bottom));
