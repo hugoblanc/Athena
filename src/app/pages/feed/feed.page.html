@@ -20,6 +20,13 @@
     <ath-article-preview [mixedContent]="content"></ath-article-preview>
   </div>
 
+  <div class="load-error" *ngIf="loadError" role="alert">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <p>{{ contents.length === 0 ? 'Impossible de charger le fil.' : 'Impossible de charger la suite.' }}
+      Vérifie ta connexion.</p>
+    <ion-button fill="outline" shape="round" size="small" (click)="retry()">Réessayer</ion-button>
+  </div>
+
   <ion-infinite-scroll threshold="300px" (ionInfinite)="loadNextContent($event)">
     <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Chargement des données ...">
     </ion-infinite-scroll-content>

@@ -19,6 +19,8 @@ export class FeedPage implements OnInit {
 
   contents: MixedContent[] = [];
   hasActiveFilter = false;
+  /** Vrai si le dernier chargement a échoué : on affiche un message et « Réessayer ». */
+  loadError = false;
 
   private page: number | undefined = 1;
   private size = 15;
@@ -55,16 +57,29 @@ export class FeedPage implements OnInit {
 
     this.mixedContentService
       .getLastFeedContent(this.page, this.size, this.terms, mediaKeysParam)
-      .subscribe((pageResult) => {
-        this.contents.push(...pageResult.objects);
-        this.page = pageResult.next;
-        if (event) {
-          event.target.complete();
-        }
-        if (pageResult.next === undefined) {
-          this.infiniteScroll.disabled = true;
-        }
+      .subscribe({
+        next: (pageResult) => {
+          this.loadError = false;
+          this.contents.push(...pageResult.objects);
+          this.page = pageResult.next;
+          if (event) {
+            event.target.complete();
+          }
+          if (pageResult.next === undefined) {
+            this.infiniteScroll.disabled = true;
+          }
+        },
+        error: () => this.onLoadError(event),
       });
+  }
+
+  /** Relance le chargement depuis la page qui a échoué (la page n'avance qu'en cas de succès). */
+  retry() {
+    this.loadError = false;
+    if (this.infiniteScroll) {
+      this.infiniteScroll.disabled = false;
+    }
+    this.loadNextContent();
   }
 
   doRefresh(event: any) {
@@ -78,14 +93,30 @@ export class FeedPage implements OnInit {
 
     this.mixedContentService
       .getLastFeedContent(this.page, this.size, this.terms, mediaKeysParam)
-      .subscribe((pageResult) => {
-        this.contents = pageResult.objects;
-        this.page = pageResult.next;
-        event.target.complete();
-        if (pageResult.next === undefined) {
-          this.infiniteScroll.disabled = true;
-        }
+      .subscribe({
+        next: (pageResult) => {
+          this.loadError = false;
+          this.contents = pageResult.objects;
+          this.page = pageResult.next;
+          event.target.complete();
+          if (pageResult.next === undefined) {
+            this.infiniteScroll.disabled = true;
+          }
+        },
+        error: () => this.onLoadError(event),
       });
+  }
+
+  /**
+   * Arrête le spinner (infinite scroll ou refresher) et désactive l'infinite
+   * scroll, sinon il se redéclenche en boucle sur une liste vide.
+   */
+  private onLoadError(event?: any) {
+    this.loadError = true;
+    event?.target?.complete();
+    if (this.infiniteScroll) {
+      this.infiniteScroll.disabled = true;
+    }
   }
 
   private initSearch() {

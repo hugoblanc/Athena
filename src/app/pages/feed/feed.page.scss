@@ -55,3 +55,24 @@
     }
   }
 }
+
+.load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 32px var(--ath-gutter);
+  text-align: center;
+  color: var(--ath-text-dim);
+  font-family: var(--ath-font-ui);
+  font-size: 14px;
+
+  ion-icon {
+    font-size: 32px;
+    color: var(--ath-text-faint);
+  }
+
+  p {
+    margin: 0;
+  }
+}
