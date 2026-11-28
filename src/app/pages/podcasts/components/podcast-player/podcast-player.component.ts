@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Share } from '@capacitor/share';
+import { buildShareUrl } from '../../../../content-details/utils/shareable-content.utils';
 import { Podcast } from '../../../../models/podcast/podcast.model';
 import { PodcastPlayerService, PlayerState } from '../../../../provider/podcast/podcast-player.service';
 import { PodcastService } from '../../../../provider/podcast/podcast.service';
@@ -74,7 +75,8 @@ export class PodcastPlayerComponent implements OnInit, OnDestroy {
     try {
       await Share.share({
         title: this.podcast.content.title,
-        text: `Écoute ce podcast sur Athena\n${this.podcast.content.title}\n\nhttps://athena-app.xyz/podcast/${this.podcast.id}`,
+        text: `Écoute ce podcast sur Athena\n${this.podcast.content.title}\n\n`,
+        url: buildShareUrl(`podcasts/${this.podcast.id}`),
         dialogTitle: 'Partager le podcast'
       });
     } catch (error) {
