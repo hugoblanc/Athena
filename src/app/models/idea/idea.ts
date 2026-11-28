@@ -1,3 +1,21 @@
+/** Statut d'une idée en base (athena_api `idea.status`). */
+export type IdeaStatus = 'open' | 'planned' | 'in_progress' | 'done' | 'rejected';
+
+/** Statuts clos : l'idée n'est plus votable. */
+const CLOSED_IDEA_STATUSES: ReadonlySet<string> = new Set(['done', 'rejected']);
+
+export function isClosed(issue: Issue): boolean {
+  return CLOSED_IDEA_STATUSES.has(issue.status ?? '');
+}
+
+export const IDEA_STATUS_LABELS: Record<IdeaStatus, string> = {
+  open: 'Ouverte',
+  planned: 'Prévue',
+  in_progress: 'En cours',
+  done: 'Terminée',
+  rejected: 'Refusée',
+};
+
 export interface Issue {
   url?: string;
   repository_url?: string;
@@ -12,6 +30,7 @@ export interface Issue {
   user?: User;
   labels?: Label[];
   state?: string;
+  status?: IdeaStatus;
   locked?: boolean;
   assignee?: null;
   assignees?: any[];

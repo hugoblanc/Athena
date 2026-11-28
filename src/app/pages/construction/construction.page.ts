@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AlertController, ModalController } from '@ionic/angular';
 import { EMPTY, Observable } from 'rxjs';
 import { mergeMap, tap } from 'rxjs/operators';
-import { Issue } from '../../models/idea/idea';
+import { isClosed, Issue } from '../../models/idea/idea';
 import { FirebaseAuthService } from '../../provider/auth/firebase-auth.service';
 import { IdeaService } from '../../provider/idea.service';
 import { StorageService } from '../../provider/helper/storage.service';
@@ -53,6 +53,9 @@ export class ConstructionPage implements OnInit {
    * valeur nette renvoyée par le serveur.
    */
   clap(issue: Issue) {
+    if (isClosed(issue)) {
+      return;
+    }
     if (issue.hasBeenClapped) {
       this.ideaService.deleteClap(issue)
         .pipe(
@@ -87,6 +90,9 @@ export class ConstructionPage implements OnInit {
    * était clappée, on retire d'abord le vote pour.
    */
   downvote(issue: Issue) {
+    if (isClosed(issue)) {
+      return;
+    }
     if (!this.authService.isAuthenticated()) {
       this.promptLogin();
       return;
@@ -198,7 +204,8 @@ export class ConstructionPage implements OnInit {
   private sendIssue(issue: Issue) {
     this.ideaService.postIssue(issue)
       .subscribe((issueCreated: Issue) => {
-        this.issues.push(issueCreated);
+        // Nouvelle référence : la liste recalcule ses groupes ouvertes/closes.
+        this.issues = [...this.issues, issueCreated];
       });
   }
 
